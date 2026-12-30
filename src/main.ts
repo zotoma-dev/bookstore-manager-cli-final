@@ -1,38 +1,49 @@
+
 import { pool } from "./database/connection";
+import { AutorMenu } from "./menus/AutorMenu";
+import { terminal } from "./utils/terminal";
 
 async function main(): Promise<void> {
+    const autorMenu = new AutorMenu();
+
     try {
-        const requiredVariables = [
-            "DB_HOST",
-            "DB_USER",
-            "DB_NAME"
-        ];
-
-        const missingVariables = requiredVariables.filter(
-            (variable) => !process.env[variable]
-        );
-
-        if (missingVariables.length > 0) {
-            throw new Error(
-                `Variáveis ausentes no .env: ${missingVariables.join(", ")}`
-            );
-        }
-
-        const result = await pool.query(
-            "SELECT NOW() AS horario"
-        );
+        await pool.query("SELECT NOW()");
 
         console.log("================================");
         console.log("     BOOKSTORE MANAGER CLI");
         console.log("================================");
         console.log("PostgreSQL conectado com sucesso!");
-        console.log(`Horário do servidor: ${result.rows[0].horario}`);
 
+        let continuar = true;
+
+        while (continuar) {
+            console.log("\n========== MENU PRINCIPAL ==========");
+            console.log("1 - Gerenciar autores");
+            console.log("0 - Sair");
+
+            const opcao = (
+                await terminal.question("\nEscolha uma opção: ")
+            ).trim();
+
+            switch (opcao) {
+                case "1":
+                    await autorMenu.exibir();
+                    break;
+
+                case "0":
+                    continuar = false;
+                    console.log("\nEncerrando o sistema...");
+                    break;
+
+                default:
+                    console.log("\nOpção inválida!");
+            }
+        }
     } catch (error: unknown) {
-        console.error("Erro ao iniciar a aplicação:", error);
+        console.error("\nErro ao executar a aplicação:", error);
         process.exitCode = 1;
-
     } finally {
+        terminal.close();
         await pool.end();
     }
 }

@@ -38,23 +38,28 @@ export class AutorService {
     ): Promise<Autor> {
         this.validarId(id);
 
-        const nomeValidado = this.validarNome(nome);
-        const nacionalidadeValidada = this.normalizarNacionalidade(nacionalidade);
-
         const autorExistente = await this.autorRepository.findById(id);
 
         if (!autorExistente) {
-            throw new Error("Autor n√£o encontrado.");
+            throw new Error("Autor n„o encontrado.");
         }
+
+        const nomeFinal = nome.trim()
+            ? this.validarNome(nome)
+            : autorExistente.nome;
+
+        const nacionalidadeFinal = nacionalidade?.trim()
+            ? nacionalidade.trim()
+            : autorExistente.nacionalidade;
 
         const autorAtualizado = await this.autorRepository.update(
             id,
-            nomeValidado,
-            nacionalidadeValidada
+            nomeFinal,
+            nacionalidadeFinal
         );
 
         if (!autorAtualizado) {
-            throw new Error("N√£o foi poss√≠vel atualizar o autor.");
+            throw new Error("N„o foi possÌvel atualizar o autor.");
         }
 
         return autorAtualizado;

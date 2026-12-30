@@ -1,14 +1,10 @@
-
-import { createInterface } from "readline/promises";
-import { stdin as input, stdout as output } from "process";
 import { AutorController } from "../controllers/AutorController";
+import { terminal } from "../utils/terminal";
 
 export class AutorMenu {
     private readonly autorController = new AutorController();
 
     async exibir(): Promise<void> {
-        const rl = createInterface({ input, output });
-
         let continuar = true;
 
         while (continuar) {
@@ -20,13 +16,13 @@ export class AutorMenu {
             console.log("5 - Excluir autor");
             console.log("0 - Voltar");
 
-            const opcao = (await rl.question("\nEscolha uma opção: ")).trim();
+            const opcao = (await terminal.question("\nEscolha uma opção: ")).trim();
 
             try {
                 switch (opcao) {
                     case "1": {
-                        const nome = await rl.question("Nome do autor: ");
-                        const nacionalidade = await rl.question(
+                        const nome = await terminal.question("Nome do autor: ");
+                        const nacionalidade = await terminal.question(
                             "Nacionalidade (opcional): "
                         );
 
@@ -43,7 +39,7 @@ export class AutorMenu {
 
                     case "3": {
                         const id = Number(
-                            await rl.question("ID do autor: ")
+                            await terminal.question("ID do autor: ")
                         );
 
                         await this.autorController.buscarPorId(id);
@@ -52,11 +48,15 @@ export class AutorMenu {
 
                     case "4": {
                         const id = Number(
-                            await rl.question("ID do autor: ")
+                            await terminal.question("ID do autor: ")
                         );
-                        const nome = await rl.question("Novo nome: ");
-                        const nacionalidade = await rl.question(
-                            "Nova nacionalidade (opcional): "
+
+                        const nome = await terminal.question(
+                            "Novo nome (Enter para manter): "
+                        );
+
+                        const nacionalidade = await terminal.question(
+                            "Nova nacionalidade (Enter para manter): "
                         );
 
                         await this.autorController.atualizar(
@@ -64,12 +64,13 @@ export class AutorMenu {
                             nome,
                             nacionalidade
                         );
+
                         break;
                     }
 
                     case "5": {
                         const id = Number(
-                            await rl.question("ID do autor: ")
+                            await terminal.question("ID do autor: ")
                         );
 
                         await this.autorController.excluir(id);
@@ -93,6 +94,5 @@ export class AutorMenu {
             }
         }
 
-        rl.close();
     }
 }
