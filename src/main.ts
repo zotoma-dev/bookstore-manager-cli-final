@@ -2,12 +2,14 @@ import { pool } from "./database/connection";
 import { AutorMenu } from "./menus/AutorMenu";
 import { LivroMenu } from "./menus/LivroMenu";
 import { ClienteMenu } from "./menus/ClienteMenu";
+import { EmprestimoMenu } from "./menus/EmprestimoMenu";
 import { terminal } from "./utils/terminal";
 
 async function main(): Promise<void> {
     const autorMenu = new AutorMenu();
     const livroMenu = new LivroMenu();
     const clienteMenu = new ClienteMenu();
+    const emprestimoMenu = new EmprestimoMenu();
 
     try {
         await pool.query("SELECT NOW()");
@@ -23,6 +25,7 @@ async function main(): Promise<void> {
             console.log("1 - Gerenciar autores");
             console.log("2 - Gerenciar livros");
             console.log("3 - Gerenciar clientes");
+            console.log("4 - Gerenciar empréstimos");
             console.log("0 - Sair");
 
             const opcao = (
@@ -38,6 +41,9 @@ async function main(): Promise<void> {
                     break;
                 case "3":
                     await clienteMenu.exibir();
+                    break;
+                case "4":
+                    await emprestimoMenu.exibir();
                     break;
                 case "0":
                     continuar = false;
